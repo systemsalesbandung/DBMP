@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Database Management Bandung</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js & ChartJS DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <!-- SheetJS (xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- html2pdf.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 11.5px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .header-soft-gradient {
+            background: linear-gradient(90deg, #3730a3 0%, #4f46e5 50%, #0284c7 100%);
+        }
+
+        /* CARD STYLE UNTUK LIGHT & DARK MODE */
+        .card-soft {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.04);
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dark .card-soft {
+            background-color: #1e293b;
+            border-color: #334155;
+            box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ANIMASI ORNAMEN CHART CARD */
+        .chart-card-ornament {
+            position: relative;
+            overflow: hidden;
+        }
+        .chart-card-ornament::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #6366f1, #38bdf8, #818cf8);
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+        .chart-card-ornament:hover {
+            transform: translateY(-4px) scale(1.005);
+            box-shadow: 0 12px 24px -6px rgba(99, 102, 241, 0.15);
+        }
+        .dark .chart-card-ornament:hover {
+            box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.5);
+        }
+
+        .headcount-card-hover {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .headcount-card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.15);
+        }
+
+        .metric-item-hover {
+            transition: all 0.25s ease;
+        }
+        .metric-item-hover:hover {
+            transform: translateY(-2px);
+        }
+
+        .dropdown-menu { display: none; }
+        .dropdown-wrapper:hover .dropdown-menu {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* TABLE STYLING ADAPTIF MODE SIANG/MALAM */
+        th {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #475569;
+            background-color: #f1f5f9;
+            padding: 6px 8px;
+            white-space: nowrap;
+        }
+        .dark th {
+            color: #cbd5e1;
+            background-color: #0f172a;
+        }
+
+        td {
+            padding: 6px 8px;
+            font-size: 11px;
+            white-space: nowrap;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .dark td {
+            border-bottom-color: #334155;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+        .dark tr:hover td {
+            background-color: #334155/50;
+        }
+
+        .badge-active {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            padding: 1px 6px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 9.5px;
+        }
+        .dark .badge-active {
+            background-color: #064e3b;
+            color: #6ee7b7;
+            border-color: #047857;
+        }
+
+        .badge-inactive {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            padding: 1px 6px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 9.5px;
+        }
+        .dark .badge-inactive {
+            background-color: #7f1d1d;
+            color: #fca5a5;
+            border-color: #b91c1c;
+        }
+
+        .badge-pos {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 9.5px;
+        }
+        .dark .badge-pos {
+            background-color: #0c4a6e;
+            color: #7dd3fc;
+            border-color: #0284c7;
+        }
+
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        .dark ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col antialiased">
+
+    <!-- TOAST NOTIFIKASI -->
+    <div id="toastSuccess" class="fixed top-5 right-5 z-50 hidden flex items-center gap-2 bg-emerald-600 text-white px-4 py-2.5 rounded-lg shadow-xl border border-emerald-500 transition-all duration-300">
+        <i class="fa-solid fa-circle-check text-base"></i>
+        <span id="toastMessage" class="text-xs font-semibold">Aksi berhasil dilakukan!</span>
+    </div>
+
+    <!-- MODAL LOGIN RINGKAS (TANPA KETERANGAN FITUR) -->
+    <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-md p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100 dark:border-slate-700 transition-all">
+            
+            <!-- HEADER LOGIN KECIL -->
+            <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 p-4 text-white text-center relative">
+                <div class="flex items-center justify-center gap-2 text-indigo-300 mb-0.5">
+                    <i class="fa-solid fa-chart-line text-sm"></i>
+                    <span class="font-bold tracking-wider text-[10px] uppercase">Sales Database Bandung</span>
+                </div>
+                <h2 class="text-base font-extrabold">Silakan Masuk</h2>
+            </div>
+
+            <!-- FORM LOGIN BERSEBELAHAN DENGAN UKURAN LEBIH COMPACT -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-700">
+                
+                <!-- SISI KIRI: LOGIN USER -->
+                <div class="p-4 bg-slate-50/50 dark:bg-slate-800/50 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="w-7 h-7 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-300 flex items-center justify-center font-bold text-xs">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-800 dark:text-white">Akses User</h3>
+                                <p class="text-[9px] text-slate-400">Standard View</p>
+                            </div>
+                        </div>
+
+                        <form onsubmit="handleSplitLogin(event, 'user')" class="space-y-2.5">
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Password User</label>
+                                <div class="relative">
+                                    <input type="password" id="userPassword" required placeholder="Password..." 
+                                        class="w-full pl-2.5 pr-8 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-white dark:bg-slate-700 dark:text-white">
+                                    <button type="button" onclick="togglePasswordVisibility('userPassword', 'eyeUser')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-600">
+                                        <i id="eyeUser" class="fa-solid fa-eye text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="userLoginError" class="hidden text-[9px] text-rose-600 bg-rose-50 dark:bg-rose-950/40 p-1 rounded text-center font-medium border border-rose-200 dark:border-rose-900">
+                                Password salah!
+                            </div>
+
+                            <button type="submit" class="w-full py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg text-xs shadow-sm transition-all flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-right-to-bracket text-[10px]"></i> User Login
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- SISI KANAN: LOGIN ADMIN -->
+                <div class="p-4 bg-white dark:bg-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 flex items-center justify-center font-bold text-xs">
+                                <i class="fa-solid fa-user-shield"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-800 dark:text-white">Akses Admin</h3>
+                                <p class="text-[9px] text-slate-400">Full Access</p>
+                            </div>
+                        </div>
+
+                        <form onsubmit="handleSplitLogin(event, 'admin')" class="space-y-2.5">
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Password Admin</label>
+                                <div class="relative">
+                                    <input type="password" id="adminPassword" required placeholder="Password..." 
+                                        class="w-full pl-2.5 pr-8 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-slate-700 dark:text-white">
+                                    <button type="button" onclick="togglePasswordVisibility('adminPassword', 'eyeAdmin')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600">
+                                        <i id="eyeAdmin" class="fa-solid fa-eye text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="adminLoginError" class="hidden text-[9px] text-rose-600 bg-rose-50 dark:bg-rose-950/40 p-1 rounded text-center font-medium border border-rose-200 dark:border-rose-900">
+                                Password salah!
+                            </div>
+
+                            <button type="submit" class="w-full py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs shadow-sm transition-all flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-key text-[10px]"></i> Admin Login
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="bg-slate-100 dark:bg-slate-900 px-4 py-2 text-center text-[9.5px] text-slate-400 border-t border-slate-200 dark:border-slate-700">
+                Sales Database Management Portal Bandung &copy; 2026
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="mainApp" class="hidden flex-col min-h-screen">
+        
+        <!-- HEADER / NAVBAR -->
+        <header class="header-soft-gradient text-white shadow-md sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-3 sm:px-4">
+                <div class="flex items-center justify-between h-12">
+                    
+                    <!-- BRANDING & LIVE CLOCK -->
+                    <div class="flex items-center space-x-3">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-chart-pie text-cyan-200 text-base"></i>
+                            <h1 class="font-bold text-sm tracking-tight">Sales Database Management Bandung</h1>
+                        </div>
+                        <span id="roleBadge" class="text-[9px] bg-white/20 text-white px-2 py-0.5 rounded-full uppercase font-bold tracking-wider">ROLE</span>
+                        <span class="text-[10px] text-indigo-200 border-l border-indigo-400/40 pl-2 hidden sm:inline" id="liveClock">--</span>
+                    </div>
+
+                    <!-- MENU DEPAN & SAKELAR MODE SIANG/MALAM -->
+                    <div class="flex items-center space-x-2">
+                        
+                        <!-- TOMBOL SAKELAR MODE SIANG / MALAM -->
+                        <button onclick="toggleDarkMode()" class="bg-white/10 hover:bg-white/20 text-amber-300 dark:text-amber-400 p-1.5 rounded-full transition flex items-center justify-center w-8 h-8" title="Ganti Mode Siang/Malam">
+                            <i id="themeIcon" class="fa-solid fa-sun text-sm"></i>
+                        </button>
+
+                        <div class="flex items-center gap-1 px-2 py-0.5 bg-white/10 rounded-full text-[10px] text-emerald-200">
+                            <i class="fa-solid fa-wifi text-emerald-400 animate-pulse text-[9px]"></i>
+                            <span class="font-semibold hidden md:inline">Online</span>
+                        </div>
+
+                        <!-- DROPDOWN NETWORK -->
+                        <div class="relative dropdown-wrapper">
+                            <button class="bg-white/10 hover:bg-white/20 text-white text-[11px] px-2 py-1 rounded-md font-medium flex items-center gap-1 cursor-pointer transition">
+                                <i class="fa-solid fa-network-wired text-indigo-200 text-xs"></i> <i class="fa-solid fa-chevron-down text-[8px]"></i>
+                            </button>
+                            
+                            <div class="dropdown-menu absolute right-0 mt-1 w-44 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg shadow-xl border border-slate-100 dark:border-slate-700 py-1 z-50">
+                                <a href="javascript:void(0)" onclick="triggerMenuAction('Refresh Data', fetchDataFromCloud)" class="flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-indigo-50 dark:hover:bg-slate-700 font-medium">
+                                    <i class="fa-solid fa-rotate text-sky-500 w-4"></i> Refresh Data
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- MENU LENGKAP ATAU ADMIN -->
+                        <div class="flex items-center space-x-1.5">
+                            <button onclick="triggerMenuAction('Refresh Data', fetchDataFromCloud)" class="bg-white/10 hover:bg-white/20 text-white text-[11px] px-2 py-1 rounded-md font-semibold flex items-center gap-1 transition" title="Refresh Data">
+                                <i class="fa-solid fa-rotate text-sky-300 text-xs"></i> <span class="hidden lg:inline">Refresh</span>
+                            </button>
+
+                            <button id="btnMenuExportExcel" onclick="triggerMenuAction('Export Excel', exportToExcel)" class="admin-only hidden bg-white/10 hover:bg-white/20 text-white text-[11px] px-2 py-1 rounded-md font-semibold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-file-excel text-emerald-400 text-xs"></i> <span class="hidden lg:inline">Export Excel</span>
+                            </button>
+
+                            <button id="btnMenuExportPdf" onclick="triggerMenuAction('Export PDF', exportToPDF)" class="admin-only hidden bg-white/10 hover:bg-white/20 text-white text-[11px] px-2 py-1 rounded-md font-semibold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-file-pdf text-rose-400 text-xs"></i> <span class="hidden lg:inline">Export PDF</span>
+                            </button>
+
+                            <button id="btnMenuUpload" onclick="triggerMenuAction('Upload Excel', openUploadModal)" class="admin-only hidden bg-white/10 hover:bg-white/20 text-white text-[11px] px-2 py-1 rounded-md font-semibold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-upload text-amber-300 text-xs"></i> <span class="hidden lg:inline">Upload</span>
+                            </button>
+
+                            <button id="btnMenuAdd" onclick="triggerMenuAction('Tambah Data', openAddModal)" class="admin-only hidden bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] px-2 py-1 rounded-md font-semibold flex items-center gap-1 shadow-sm transition">
+                                <i class="fa-solid fa-plus text-xs"></i> <span class="hidden lg:inline">Tambah</span>
+                            </button>
+
+                            <button onclick="triggerMenuAction('Buka Log', toggleLogModal)" class="bg-white/10 hover:bg-white/20 text-white text-[11px] px-2 py-1 rounded-md font-semibold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-clock-rotate-left text-indigo-200 text-xs"></i> <span class="hidden sm:inline">Log</span>
+                            </button>
+
+                            <button id="btnDeleteAllDB" onclick="triggerMenuAction('Clear DB', deleteAllDatabase)" class="admin-only hidden bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] px-2 py-1 rounded-md font-bold transition">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+
+                            <button onclick="triggerMenuAction('Logout', logout)" class="bg-rose-500/80 hover:bg-rose-600 text-white text-[11px] px-2 py-1 rounded-md font-semibold transition ml-1" title="Logout">
+                                <i class="fa-solid fa-power-off text-xs"></i>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-4 py-3 space-y-3">
+
+            <!-- 1. HEADCOUNT SUMMARY -->
+            <section class="card-soft p-3.5 headcount-card-hover cursor-pointer border border-slate-200/80 dark:border-slate-700">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="font-extrabold text-xs text-indigo-950 dark:text-indigo-300 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-users text-indigo-600 dark:text-indigo-400 text-sm"></i> MANPOWER HEADCOUNT SUMMARY
+                    </span>
+                    <span id="loadingIndicator" class="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold hidden flex items-center gap-1">
+                        <i class="fa-solid fa-spinner animate-spin"></i> Syncing Data...
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
+                    <div class="card-soft p-2 text-center border-l-4 border-l-indigo-600 bg-white dark:bg-slate-800 shadow-sm col-span-2 sm:col-span-1 metric-item-hover">
+                        <p class="text-[9px] uppercase font-bold text-slate-400 dark:text-slate-500">Total Head Count</p>
+                        <p class="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5" id="metricTotal">0</p>
+                        <p class="text-[8.5px] text-slate-400">Personel</p>
+                    </div>
+
+                    <div class="card-soft p-2 text-center border-l-3 border-l-emerald-500 bg-white dark:bg-slate-800 metric-item-hover">
+                        <p class="text-[9px] uppercase font-bold text-emerald-600 dark:text-emerald-400">Active</p>
+                        <p class="text-lg font-bold text-slate-800 dark:text-white" id="metricActive">0</p>
+                        <p class="text-[8.5px] text-emerald-600 dark:text-emerald-400">Aktif</p>
+                    </div>
+
+                    <div class="card-soft p-2 text-center border-l-3 border-l-rose-500 bg-white dark:bg-slate-800 metric-item-hover">
+                        <p class="text-[9px] uppercase font-bold text-rose-500 dark:text-rose-400">Not Active</p>
+                        <p class="text-lg font-bold text-slate-800 dark:text-white" id="metricNotActive">0</p>
+                        <p class="text-[8.5px] text-rose-500 dark:text-rose-400">Non Aktif</p>
+                    </div>
+
+                    <div class="card-soft p-2 text-center border-l-3 border-l-amber-400 bg-white dark:bg-slate-800 metric-item-hover">
+                        <p class="text-[9px] uppercase font-bold text-amber-600 dark:text-amber-400">New Hire</p>
+                        <p class="text-lg font-bold text-slate-800 dark:text-white" id="metricNewHire">0</p>
+                        <p class="text-[8.5px] text-slate-400">Baru</p>
+                    </div>
+
+                    <div class="card-soft p-2 text-center border-l-3 border-l-sky-400 bg-white dark:bg-slate-800 metric-item-hover">
+                        <p class="text-[9px] uppercase font-bold text-sky-600 dark:text-sky-400">AE OJT</p>
+                        <p class="text-lg font-bold text-slate-800 dark:text-white" id="metricAeOjt">0</p>
+                        <p class="text-[8.5px] text-slate-400">Training</p>
+                    </div>
+
+                    <div class="card-soft p-2 text-center border-l-3 border-l-blue-500 bg-white dark:bg-slate-800 metric-item-hover">
+                        <p class="text-[9px] uppercase font-bold text-blue-600 dark:text-blue-400">AE PRO</p>
+                        <p class="text-lg font-bold text-slate-800 dark:text-white" id="metricAePro">0</p>
+                        <p class="text-[8.5px] text-slate-400">Pro</p>
+                    </div>
+
+                    <div class="card-soft p-2 text-center border-l-3 border-l-purple-500 bg-white dark:bg-slate-800 metric-item-hover">
+                        <p class="text-[9px] uppercase font-bold text-purple-600 dark:text-purple-400">AE ELITE</p>
+                        <p class="text-lg font-bold text-slate-800 dark:text-white" id="metricAeElite">0</p>
+                        <p class="text-[8.5px] text-slate-400">Elite</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. CHARTS SECTION DENGAN ORNAMEN & ANIMASI MENARIK -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                
+                <!-- GRAFIK 1: STATUS ACTIVE VS NON-ACTIVE -->
+                <div class="card-soft p-3 chart-card-ornament">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-[11px] text-slate-700 dark:text-slate-200 uppercase flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            Status Active vs Non-Active
+                        </h3>
+                        <span class="text-[9px] bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-100 dark:border-emerald-800 font-semibold">Status</span>
+                    </div>
+                    <div class="relative h-36 w-full flex items-center justify-center">
+                        <canvas id="chartStatus"></canvas>
+                    </div>
+                </div>
+
+                <!-- GRAFIK 2: SEBARAN POSITION ACTIVE -->
+                <div class="card-soft p-3 chart-card-ornament">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-[11px] text-slate-700 dark:text-slate-200 uppercase flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span>
+                            Sebaran Position Active
+                        </h3>
+                        <span class="text-[9px] bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-100 dark:border-indigo-800 font-semibold">4 Kategori</span>
+                    </div>
+                    <div class="relative h-36 w-full">
+                        <canvas id="chartPosition"></canvas>
+                    </div>
+                </div>
+
+                <!-- GRAFIK 3: SEBARAN PER KOTA -->
+                <div class="card-soft p-3 chart-card-ornament">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-[11px] text-slate-700 dark:text-slate-200 uppercase flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
+                            Sebaran Per Kota
+                        </h3>
+                        <span class="text-[9px] bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-300 px-1.5 py-0.5 rounded border border-sky-100 dark:border-sky-800 font-semibold">Area Jawa Barat</span>
+                    </div>
+                    <div class="relative h-36 w-full">
+                        <canvas id="chartCity"></canvas>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- 3. TOP FILTERS -->
+            <section class="card-soft p-3">
+                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-slate-700">
+                    <span class="font-bold text-[11px] text-slate-700 dark:text-slate-200 uppercase"><i class="fa-solid fa-filter text-indigo-500 mr-1"></i> Filter Data Hirarki</span>
+                    <button onclick="triggerMenuAction('Reset Filter', resetFilters)" class="text-[10px] text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 font-semibold">
+                        <i class="fa-solid fa-rotate-left"></i> Reset Filter
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <div>
+                        <label class="block text-[9.5px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">1. TS NAME</label>
+                        <select id="filterTS" onchange="onTSChange()" class="w-full text-[11px] bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded p-1.5 focus:ring-1 focus:ring-indigo-500">
+                            <option value="">-- Semua TS --</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[9.5px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">2. SPV NAME</label>
+                        <select id="filterSPV" onchange="applyFilters()" class="w-full text-[11px] bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded p-1.5 focus:ring-1 focus:ring-indigo-500">
+                            <option value="">-- Semua SPV --</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[9.5px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">3. KOTA / CITY</label>
+                        <select id="filterCity" onchange="applyFilters()" class="w-full text-[11px] bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded p-1.5 focus:ring-1 focus:ring-indigo-500">
+                            <option value="">-- Semua Kota --</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[9.5px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">4. POSITION ACTIVE</label>
+                        <select id="filterPosition" onchange="applyFilters()" class="w-full text-[11px] bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded p-1.5 focus:ring-1 focus:ring-indigo-500">
+                            <option value="">-- Semua Posisi --</option>
+                            <option value="NEW HIRE">NEW HIRE</option>
+                            <option value="AE OJT">AE OJT</option>
+                            <option value="AE PRO">AE PRO</option>
+                            <option value="AE ELITE">AE ELITE</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[9.5px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">5. CURRENT STATUS</label>
+                        <select id="filterStatus" onchange="applyFilters()" class="w-full text-[11px] bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded p-1.5 focus:ring-1 focus:ring-indigo-500">
+                            <option value="">-- Semua Status --</option>
+                            <option value="ACTIVE">ACTIVE</option>
+                            <option value="NOT ACTIVE">NOT ACTIVE</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. TABLE SECTION -->
+            <section class="card-soft p-3 space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1 border-b border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-database text-indigo-500 text-sm"></i>
+                        <h2 class="font-bold text-slate-800 dark:text-white text-xs">Sales Personnel Database</h2>
+                    </div>
+                    
+                    <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+                        <span>Tampilkan: 
+                            <select id="pageSize" onchange="changePageSize(this.value)" class="border dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded p-0.5 text-[10.5px]">
+                                <option value="20" selected>20 per halaman</option>
+                                <option value="50">50 per halaman</option>
+                                <option value="100">100 per halaman</option>
+                            </select>
+                        </span>
+                        <span>Total Filtered: <strong id="filterCountText" class="text-indigo-600 dark:text-indigo-400 font-bold">0</strong> dari <span id="totalCountText">0</span></span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
+                    <table class="w-full text-left border-collapse" id="salesTable">
+                        <thead>
+                            <tr>
+                                <th class="text-center">Avatar</th>
+                                <th>Sales Code</th>
+                                <th>Sales Name</th>
+                                <th>SPV Name</th>
+                                <th>TS Name</th>
+                                <th>HOS Name</th>
+                                <th>MOB</th>
+                                <th>Tenure</th>
+                                <th class="text-center bg-indigo-50/60 dark:bg-indigo-950/40">Current Status</th>
+                                <th>City</th>
+                                <th>Region</th>
+                                <th class="text-center bg-slate-200/50 dark:bg-slate-800">Position Active</th>
+                                <th>Footprint</th>
+                                <th class="text-center admin-only hidden">Aksi</th>
+                            </tr>
+                            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                                <td class="p-1"></td>
+                                <td class="p-1"><input type="text" onkeyup="filterColumn(0, this.value)" placeholder="Code..." class="w-full text-[10px] p-1 border dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white"></td>
+                                <td class="p-1"><input type="text" onkeyup="filterColumn(1, this.value)" placeholder="Nama..." class="w-full text-[10px] p-1 border dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white"></td>
+                                <td class="p-1"><input type="text" onkeyup="filterColumn(2, this.value)" placeholder="SPV..." class="w-full text-[10px] p-1 border dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white"></td>
+                                <td class="p-1"><input type="text" onkeyup="filterColumn(3, this.value)" placeholder="TS..." class="w-full text-[10px] p-1 border dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white"></td>
+                                <td class="p-1"><input type="text" onkeyup="filterColumn(4, this.value)" placeholder="HOS..." class="w-full text-[10px] p-1 border dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white"></td>
+                                <td class="p-1"><input type="text" onkeyup="filterColumn(5, this.value)" placeholder="MOB..." class="w-full text-[10px] p-1 border dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white"></td>
+                                <td class="p-1"><input type="text" onkeyup="filterColumn(6, this.value)" placeholder="Tenure..." class="w-full text-[10px] p-1 border dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white"></td>
+                                <td class="p-1"><input type="text" onkeyup="filterColumn(7, this.value)" placeholder="Status..." class="w-full text-[10px] p-1 border dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white"></td>
+                                <td class="p-1"><input type="text" onkeyup="filterColumn(8, this.value)" placeholder="Kota..." class="w-full text-[10px] p-1 border dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white"></td>
+                                <td class="p-1"><input type="text" onkeyup="filterColumn(9, this.value)" placeholder="Region..." class="w-full text-[10px] p-1 border dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white"></td>
+                                <td class="p-1"><input type="text" onkeyup="filterColumn(10, this.value)" placeholder="Posisi..." class="w-full text-[10px] p-1 border dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white"></td>
+                                <td class="p-1"><input type="text" onkeyup="filterColumn(11, this.value)" placeholder="Footprint..." class="w-full text-[10px] p-1 border dark:border-slate-600 rounded bg-white dark:bg-slate-700 dark:text-white"></td>
+                                <td class="p-1 admin-only hidden"></td>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700">
+                    <p class="text-[10.5px] text-slate-400">Halaman <span id="currentPageNum" class="font-bold text-slate-700 dark:text-slate-200">1</span> dari <span id="totalPagesNum">1</span></p>
+                    <div class="flex items-center space-x-1" id="paginationControls"></div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 py-2.5 text-center text-[11px] text-slate-400 mt-auto transition">
+            © 2026 Sales Database Management Bandung — Area Jawa Barat. All rights reserved.
+        </footer>
+    </div>
+
+    <!-- MODAL UPLOAD EXCEL (ADMIN ONLY) -->
+    <div id="uploadModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-800 rounded-xl p-5 max-w-md w-full mx-4 shadow-xl border border-slate-100 dark:border-slate-700">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
+                <h3 class="font-bold text-slate-800 dark:text-white text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-excel text-emerald-600"></i> Upload Excel
+                </h3>
+                <button onclick="closeUploadModal()" class="text-slate-400 hover:text-slate-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="py-3 space-y-3">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                    Upload file Excel Anda untuk disinkronkan ke database:
+                </p>
+
+                <div class="border-2 border-dashed border-slate-200 dark:border-slate-600 rounded-lg p-5 text-center bg-slate-50 dark:bg-slate-700/50 hover:bg-indigo-50/30 transition cursor-pointer" onclick="document.getElementById('excelFileInput').click()">
+                    <i class="fa-solid fa-cloud-arrow-up text-2xl text-indigo-500 mb-1"></i>
+                    <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Pilih File Excel (.xlsx / .csv)</p>
+                    <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" class="hidden" onchange="processExcelFile(event)">
+                </div>
+
+                <div id="uploadProgress" class="hidden space-y-1">
+                    <div class="flex justify-between text-[10px] text-slate-600 dark:text-slate-300 font-medium">
+                        <span id="uploadStatusText">Proses data...</span>
+                        <span id="uploadPercent">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                        <div id="uploadBar" class="bg-emerald-500 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-700">
+                <button onclick="closeUploadModal()" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs rounded-lg font-medium transition">
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ADD / EDIT (ADMIN ONLY) -->
+    <div id="salesModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/40 backdrop-blur-sm overflow-y-auto py-6">
+        <div class="bg-white dark:bg-slate-800 rounded-xl p-5 max-w-xl w-full mx-4 shadow-xl border border-slate-100 dark:border-slate-700 my-auto">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
+                <h3 class="font-bold text-slate-800 dark:text-white text-xs flex items-center gap-1.5" id="modalFormTitle">
+                    <i class="fa-solid fa-user-plus text-indigo-600"></i> Form Data Sales
+                </h3>
+                <button onclick="closeSalesModal()" class="text-slate-400 hover:text-slate-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="salesForm" onsubmit="saveSalesRecord(event)" class="py-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <input type="hidden" id="editSalesCodeOriginal" value="">
+
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">SALES_CODE *</label>
+                    <input type="text" id="inputSalesCode" required class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">SALES_NAME *</label>
+                    <input type="text" id="inputSalesName" required class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">SPV_NAME *</label>
+                    <input type="text" id="inputSpvName" required class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">TS_NAME *</label>
+                    <input type="text" id="inputTsName" required class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">HOS_NAME</label>
+                    <input type="text" id="inputHosName" class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">MOB</label>
+                    <input type="text" id="inputMob" class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">TENURE</label>
+                    <input type="text" id="inputTenure" class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">CURRENT STATUS *</label>
+                    <select id="inputCurrentStatus" required class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                        <option value="ACTIVE">ACTIVE</option>
+                        <option value="NOT ACTIVE">NOT ACTIVE</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">CITY (KOTA) *</label>
+                    <input type="text" id="inputCity" required placeholder="BANDUNG" class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">REGION</label>
+                    <input type="text" id="inputRegion" value="JAWA BARAT" class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">POSITION ACTIVE *</label>
+                    <select id="inputPositionActive" required class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                        <option value="NEW HIRE">NEW HIRE</option>
+                        <option value="AE OJT">AE OJT</option>
+                        <option value="AE PRO">AE PRO</option>
+                        <option value="AE ELITE">AE ELITE</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">FOOTPRINT</label>
+                    <input type="text" id="inputFootprint" class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                </div>
+
+                <div class="col-span-1 sm:col-span-2 flex justify-end space-x-2 pt-2 border-t border-slate-100 dark:border-slate-700 mt-1">
+                    <button type="button" onclick="closeSalesModal()" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg font-medium transition">
+                        Batal
+                    </button>
+                    <button type="submit" id="btnSave" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition">
+                        Simpan Data
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- LOG DRAWER -->
+    <div id="logModal" class="fixed inset-0 z-50 hidden flex items-center justify-end bg-slate-900/40 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-800 h-full w-full max-w-sm p-4 shadow-xl flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700 mb-3">
+                    <h3 class="font-bold text-slate-800 dark:text-white text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> Log Aktivitas Sistem
+                    </h3>
+                    <button onclick="toggleLogModal()" class="text-slate-400 hover:text-slate-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <div id="activityLogList" class="space-y-2 max-h-[80vh] overflow-y-auto"></div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-700">
+                <button onclick="clearActivityLogs()" class="w-full py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs font-medium">
+                    Bersihkan Log
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz5xTo3UsHswkc25W1OL0UiMyO64NHlI0yNhjN73bvWH0r4HRQjLd4V_OuJQsrbED0/exec"; 
+
+        Chart.register(ChartDataLabels);
+
+        let currentUserRole = "user"; 
+        let salesDatabase = [];
+        let filteredData = [];
+        let columnFilterValues = {};
+        let activityLogs = [];
+
+        let currentPage = 1;
+        let pageSize = 20;
+
+        let chartStatusInstance = null;
+        let chartPositionInstance = null;
+        let chartCityInstance = null;
+
+        // FUNGSI TOGGLE MODE SIANG DAN MALAM (LIGHT / DARK)
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                icon.className = "fa-solid fa-sun text-sm text-amber-300";
+                localStorage.setItem('theme_mode', 'light');
+                updateChartColors(false);
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                icon.className = "fa-solid fa-moon text-sm text-indigo-200";
+                localStorage.setItem('theme_mode', 'dark');
+                updateChartColors(true);
+            }
+        }
+
+        // SESUAIKAN WARNA GRAFIK SESUAI MODE SAKELAR
+        function updateChartColors(isDark) {
+            const textColor = isDark ? '#e2e8f0' : '#475569';
+            const gridColor = isDark ? '#334155' : '#e2e8f0';
+
+            [chartPositionInstance, chartCityInstance].forEach(chart => {
+                if (chart) {
+                    chart.options.scales.x.ticks.color = textColor;
+                    chart.options.scales.y.ticks.color = textColor;
+                    chart.options.scales.x.grid.color = gridColor;
+                    chart.options.scales.y.grid.color = gridColor;
+                    chart.options.plugins.datalabels.color = textColor;
+                    chart.update();
+                }
+            });
+
+            if (chartStatusInstance) {
+                chartStatusInstance.options.plugins.legend.labels.color = textColor;
+                chartStatusInstance.update();
+            }
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme_mode') || 'light';
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            
+            if (savedTheme === 'dark') {
+                html.classList.add('dark');
+                icon.className = "fa-solid fa-moon text-sm text-indigo-200";
+            } else {
+                html.classList.remove('dark');
+                icon.className = "fa-solid fa-sun text-sm text-amber-300";
+            }
+        }
+
+        function showNotification(msg) {
+            const toast = document.getElementById('toastSuccess');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = msg || 'Aksi berhasil dilakukan!';
+            
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        }
+
+        function triggerMenuAction(menuName, callback) {
+            showNotification(`Menu "${menuName}" diakses!`);
+            if(typeof callback === 'function') {
+                callback();
+            }
+        }
+
+        function togglePasswordVisibility(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const eyeIcon = document.getElementById(iconId);
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        }
+
+        function saveToLocal() {
+            localStorage.setItem('salesDatabase_bandung', JSON.stringify(salesDatabase));
+        }
+
+        function loadFromLocal() {
+            const stored = localStorage.getItem('salesDatabase_bandung');
+            if (stored) {
+                try {
+                    salesDatabase = JSON.parse(stored);
+                } catch(e) {
+                    console.error("Local data parse error", e);
+                }
+            }
+        }
+
+        function showLoading(show) {
+            const el = document.getElementById('loadingIndicator');
+            if (show) el.classList.remove('hidden');
+            else el.classList.add('hidden');
+        }
+
+        function updateLiveClock() {
+            const now = new Date();
+            const options = { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            document.getElementById('liveClock').textContent = now.toLocaleDateString('id-ID', options) + ' WIB';
+        }
+        setInterval(updateLiveClock, 1000);
+
+        function handleSplitLogin(e, targetRole) {
+            e.preventDefault();
+            
+            const userErr = document.getElementById('userLoginError');
+            const adminErr = document.getElementById('adminLoginError');
+            userErr.classList.add('hidden');
+            adminErr.classList.add('hidden');
+
+            if (targetRole === 'user') {
+                const pass = document.getElementById('userPassword').value;
+                if (pass === 'user123') {
+                    currentUserRole = 'user';
+                } else {
+                    userErr.classList.remove('hidden');
+                    return;
+                }
+            } else if (targetRole === 'admin') {
+                const pass = document.getElementById('adminPassword').value;
+                if (pass === 'admin123') {
+                    currentUserRole = 'admin';
+                } else {
+                    adminErr.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('flex');
+            
+            showNotification(`Berhasil masuk sebagai ${currentUserRole.toUpperCase()}!`);
+            setupRolePermissions();
+            initApp();
+            addLog(`Login sebagai ${currentUserRole.toUpperCase()}`);
+        }
+
+        function setupRolePermissions() {
+            const badge = document.getElementById('roleBadge');
+            const adminElements = document.querySelectorAll('.admin-only');
+
+            if (currentUserRole === 'admin') {
+                badge.textContent = "ADMIN";
+                badge.className = "text-[9px] bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full font-extrabold tracking-wider";
+                adminElements.forEach(el => el.classList.remove('hidden'));
+            } else {
+                badge.textContent = "USER";
+                badge.className = "text-[9px] bg-white/20 text-white px-2 py-0.5 rounded-full uppercase font-bold tracking-wider";
+                adminElements.forEach(el => el.classList.add('hidden'));
+            }
+        }
+
+        function logout() {
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('flex');
+            document.getElementById('loginModal').classList.remove('hidden');
+            
+            document.getElementById('userPassword').value = '';
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('userLoginError').classList.add('hidden');
+            document.getElementById('adminLoginError').classList.add('hidden');
+        }
+
+        function initApp() {
+            initTheme();
+            updateLiveClock();
+            initCharts();
+            loadFromLocal();
+            populateFilterDropdowns();
+            applyFilters();
+            fetchDataFromCloud();
+        }
+
+        async function fetchDataFromCloud() {
+            showLoading(true);
+            try {
+                const response = await fetch(APPS_SCRIPT_URL);
+                if(!response.ok) throw new Error("Gagal mengambil data");
+                
+                const data = await response.json();
+                if(Array.isArray(data)) {
+                    salesDatabase = data;
+                    saveToLocal();
+                    addLog("Data Cloud Google Sheets berhasil disinkronkan.");
+                }
+            } catch (error) {
+                console.warn("Menggunakan Database LocalStorage.", error);
+                addLog("Sync Cloud gagal. Menggunakan Cache.");
+            } finally {
+                populateFilterDropdowns();
+                applyFilters();
+                showLoading(false);
+            }
+        }
+
+        async function saveSalesRecord(e) {
+            e.preventDefault();
+            if(currentUserRole !== 'admin') return;
+
+            const originalCode = document.getElementById('editSalesCodeOriginal').value;
+            const btnSave = document.getElementById('btnSave');
+            
+            const record = {
+                SALES_CODE: document.getElementById('inputSalesCode').value.trim(),
+                SALES_NAME: document.getElementById('inputSalesName').value.trim(),
+                SPV_NAME: document.getElementById('inputSpvName').value.trim(),
+                TS_NAME: document.getElementById('inputTsName').value.trim(),
+                HOS_NAME: document.getElementById('inputHosName').value.trim(),
+                MOB: document.getElementById('inputMob').value.trim(),
+                TENURE: document.getElementById('inputTenure').value.trim(),
+                "CURRENT STATUS": document.getElementById('inputCurrentStatus').value,
+                CITY: document.getElementById('inputCity').value.trim().toUpperCase(),
+                REGION: document.getElementById('inputRegion').value.trim().toUpperCase(),
+                "POSITION ACTIVE": document.getElementById('inputPositionActive').value,
+                FOOTPRINT: document.getElementById('inputFootprint').value.trim()
+            };
+
+            btnSave.disabled = true;
+            btnSave.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Menyimpan...`;
+            showLoading(true);
+
+            try {
+                if (originalCode) {
+                    const idx = salesDatabase.findIndex(s => s.SALES_CODE === originalCode);
+                    if (idx !== -1) salesDatabase[idx] = record;
+                } else {
+                    salesDatabase.unshift(record);
+                }
+
+                saveToLocal();
+
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ data: [record] })
+                });
+
+                showNotification("Data sales berhasil disimpan!");
+                addLog(`Simpan data sukses: ${record.SALES_NAME}`);
+            } catch (err) {
+                console.warn("Google Sheets Sync Error", err);
+            } finally {
+                closeSalesModal();
+                populateFilterDropdowns();
+                applyFilters();
+                btnSave.disabled = false;
+                btnSave.innerHTML = `Simpan Data`;
+                showLoading(false);
+            }
+        }
+
+        async function deleteRecord(salesCode, salesName) {
+            if (currentUserRole !== 'admin') {
+                alert("Akses ditolak: Hanya Admin!");
+                return;
+            }
+
+            if (confirm(`Hapus data "${salesName}" (${salesCode})?`)) {
+                salesDatabase = salesDatabase.filter(s => s.SALES_CODE !== salesCode);
+                saveToLocal();
+                populateFilterDropdowns();
+                applyFilters();
+                showNotification("Data berhasil dihapus!");
+                addLog(`Hapus data sukses: ${salesName}`);
+            }
+        }
+
+        async function deleteAllDatabase() {
+            if (currentUserRole !== 'admin') return;
+
+            const confirm1 = confirm("PERINGATAN! Hapus SELURUH DATABASE?");
+            if (!confirm1) return;
+
+            const confirm2 = prompt("Ketik 'HAPUS' untuk konfirmasi:");
+            if (confirm2 !== 'HAPUS') return;
+
+            showLoading(true);
+            try {
+                salesDatabase = [];
+                saveToLocal();
+
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: "CLEAR_ALL", data: [] })
+                });
+
+                addLog("ADMIN menghapus SELURUH database!");
+                showNotification("Database dibersihkan!");
+            } catch (err) {
+                console.error("Gagal di cloud", err);
+            } finally {
+                populateFilterDropdowns();
+                applyFilters();
+                showLoading(false);
+            }
+        }
+
+        function addLog(message) {
+            const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            activityLogs.unshift({ time, message });
+            renderLogs();
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('activityLogList');
+            if (activityLogs.length === 0) {
+                container.innerHTML = '<p class="text-[11px] text-slate-400 italic">Belum ada aktivitas.</p>';
+                return;
+            }
+            container.innerHTML = activityLogs.map(log => `
+                <div class="p-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-100 dark:border-slate-600 rounded text-[11px]">
+                    <span class="text-slate-400 font-mono text-[9px] block">${log.time}</span>
+                    <p class="text-slate-700 dark:text-slate-200 font-medium">${log.message}</p>
+                </div>
+            `).join('');
+        }
+
+        function toggleLogModal() {
+            document.getElementById('logModal').classList.toggle('hidden');
+        }
+
+        function clearActivityLogs() {
+            activityLogs = [];
+            renderLogs();
+            showNotification("Log dibersihkan!");
+        }
+
+        function populateFilterDropdowns() {
+            const tsSelect = document.getElementById('filterTS');
+            const citySelect = document.getElementById('filterCity');
+
+            const uniqueTS = [...new Set(salesDatabase.map(item => item.TS_NAME).filter(Boolean))].sort();
+            tsSelect.innerHTML = '<option value="">-- Semua TS --</option>' + 
+                uniqueTS.map(ts => `<option value="${ts}">${ts}</option>`).join('');
+
+            const uniqueCities = [...new Set(salesDatabase.map(item => item.CITY).filter(Boolean))].sort();
+            citySelect.innerHTML = '<option value="">-- Semua Kota --</option>' + 
+                uniqueCities.map(c => `<option value="${c}">${c}</option>`).join('');
+
+            updateSPVOptions();
+        }
+
+        function onTSChange() {
+            updateSPVOptions();
+            applyFilters();
+        }
+
+        function updateSPVOptions() {
+            const selectedTS = document.getElementById('filterTS').value;
+            const spvSelect = document.getElementById('filterSPV');
+
+            let relevantData = salesDatabase;
+            if (selectedTS) {
+                relevantData = salesDatabase.filter(item => item.TS_NAME === selectedTS);
+            }
+
+            const uniqueSPV = [...new Set(relevantData.map(item => item.SPV_NAME).filter(Boolean))].sort();
+            const currentSPVVal = spvSelect.value;
+
+            spvSelect.innerHTML = '<option value="">-- Semua SPV --</option>' + 
+                uniqueSPV.map(spv => `<option value="${spv}">${spv}</option>`).join('');
+
+            if (uniqueSPV.includes(currentSPVVal)) {
+                spvSelect.value = currentSPVVal;
+            } else {
+                spvSelect.value = "";
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('filterTS').value = "";
+            document.getElementById('filterSPV').value = "";
+            document.getElementById('filterCity').value = "";
+            document.getElementById('filterPosition').value = "";
+            document.getElementById('filterStatus').value = "";
+            columnFilterValues = {};
+            
+            const inputs = document.querySelectorAll('#salesTable tr:nth-child(2) input');
+            inputs.forEach(input => input.value = '');
+
+            updateSPVOptions();
+            applyFilters();
+            addLog("Reset filter data.");
+        }
+
+        function applyFilters() {
+            const selectedTS = document.getElementById('filterTS').value;
+            const selectedSPV = document.getElementById('filterSPV').value;
+            const selectedCity = document.getElementById('filterCity').value;
+            const selectedPosition = document.getElementById('filterPosition').value;
+            const selectedStatus = document.getElementById('filterStatus').value;
+
+            filteredData = salesDatabase.filter(item => {
+                if (selectedTS && item.TS_NAME !== selectedTS) return false;
+                if (selectedSPV && item.SPV_NAME !== selectedSPV) return false;
+                if (selectedCity && item.CITY !== selectedCity) return false;
+                if (selectedPosition && item["POSITION ACTIVE"] !== selectedPosition) return false;
+                if (selectedStatus && item["CURRENT STATUS"] !== selectedStatus) return false;
+
+                for (let colKey in columnFilterValues) {
+                    const searchVal = columnFilterValues[colKey].toLowerCase();
+                    if (!searchVal) continue;
+                    let targetVal = "";
+                    switch (parseInt(colKey)) {
+                        case 0: targetVal = item.SALES_CODE || ""; break;
+                        case 1: targetVal = item.SALES_NAME || ""; break;
+                        case 2: targetVal = item.SPV_NAME || ""; break;
+                        case 3: targetVal = item.TS_NAME || ""; break;
+                        case 4: targetVal = item.HOS_NAME || ""; break;
+                        case 5: targetVal = item.MOB || ""; break;
+                        case 6: targetVal = item.TENURE || ""; break;
+                        case 7: targetVal = item["CURRENT STATUS"] || ""; break;
+                        case 8: targetVal = item.CITY || ""; break;
+                        case 9: targetVal = item.REGION || ""; break;
+                        case 10: targetVal = item["POSITION ACTIVE"] || ""; break;
+                        case 11: targetVal = item.FOOTPRINT || ""; break;
+                    }
+                    if (!targetVal.toString().toLowerCase().includes(searchVal)) return false;
+                }
+
+                return true;
+            });
+
+            currentPage = 1;
+            renderTable();
+            updateMetrics();
+            updateCharts();
+        }
+
+        function filterColumn(colIdx, val) {
+            columnFilterValues[colIdx] = val;
+            applyFilters();
+        }
+
+        function changePageSize(val) {
+            pageSize = parseInt(val);
+            currentPage = 1;
+            renderTable();
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            document.getElementById('filterCountText').textContent = filteredData.length;
+            document.getElementById('totalCountText').textContent = salesDatabase.length;
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${currentUserRole === 'admin' ? 14 : 13}" class="text-center py-6 text-slate-400">
+                            <i class="fa-solid fa-folder-open text-xl mb-1 block text-slate-300"></i>
+                            Data sales tidak ditemukan.
+                        </td>
+                    </tr>`;
+                renderPagination(0);
+                return;
+            }
+
+            const totalPages = Math.ceil(filteredData.length / pageSize);
+            const startIdx = (currentPage - 1) * pageSize;
+            const endIdx = startIdx + pageSize;
+            const pageData = filteredData.slice(startIdx, endIdx);
+
+            tbody.innerHTML = pageData.map((item) => {
+                const statusBadge = item["CURRENT STATUS"] === "ACTIVE" 
+                    ? `<span class="badge-active"><i class="fa-solid fa-circle-check mr-1"></i>ACTIVE</span>`
+                    : `<span class="badge-inactive"><i class="fa-solid fa-circle-xmark mr-1"></i>NOT ACTIVE</span>`;
+
+                const initials = item.SALES_NAME ? item.SALES_NAME.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase() : 'SA';
+
+                const actionButtons = currentUserRole === 'admin' ? `
+                    <td class="text-center admin-only">
+                        <div class="flex items-center justify-center space-x-1">
+                            <button onclick="openEditModal('${escapeHtml(item.SALES_CODE)}')" class="p-1 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-700 rounded transition" title="Edit">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="deleteRecord('${escapeHtml(item.SALES_CODE)}', '${escapeHtml(item.SALES_NAME)}')" class="p-1 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-700 rounded transition" title="Hapus">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>` : '';
+
+                return `
+                    <tr>
+                        <td class="text-center">
+                            <div class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 font-bold text-[9px] flex items-center justify-center mx-auto border border-indigo-200 dark:border-indigo-700" title="${escapeHtml(item.SALES_NAME)}">
+                                ${initials}
+                            </div>
+                        </td>
+                        <td class="font-mono text-[10.5px] font-semibold text-slate-700 dark:text-slate-300">${escapeHtml(item.SALES_CODE)}</td>
+                        <td class="font-semibold text-slate-800 dark:text-white">${escapeHtml(item.SALES_NAME)}</td>
+                        <td class="text-slate-600 dark:text-slate-300">${escapeHtml(item.SPV_NAME)}</td>
+                        <td class="text-slate-600 dark:text-slate-300 font-medium">${escapeHtml(item.TS_NAME)}</td>
+                        <td class="text-slate-500 dark:text-slate-400">${escapeHtml(item.HOS_NAME || '-')}</td>
+                        <td class="text-slate-500 dark:text-slate-400 font-mono text-[10px]">${escapeHtml(item.MOB || '-')}</td>
+                        <td class="text-slate-500 dark:text-slate-400 font-mono text-[10px]">${escapeHtml(item.TENURE || '-')}</td>
+                        <td class="text-center">${statusBadge}</td>
+                        <td class="font-medium text-slate-700 dark:text-slate-300">${escapeHtml(item.CITY)}</td>
+                        <td class="text-slate-500 dark:text-slate-400">${escapeHtml(item.REGION || 'JAWA BARAT')}</td>
+                        <td class="text-center"><span class="badge-pos">${escapeHtml(item["POSITION ACTIVE"])}</span></td>
+                        <td class="text-slate-500 dark:text-slate-400">${escapeHtml(item.FOOTPRINT || '-')}</td>
+                        ${actionButtons}
+                    </tr>
+                `;
+            }).join('');
+
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            document.getElementById('currentPageNum').textContent = totalPages === 0 ? 0 : currentPage;
+            document.getElementById('totalPagesNum').textContent = totalPages;
+
+            const container = document.getElementById('paginationControls');
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let buttonsHTML = '';
+            buttonsHTML += `<button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled class="opacity-40 cursor-not-allowed"' : ''} class="px-2 py-0.5 text-[10px] border dark:border-slate-600 rounded bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200">Prev</button>`;
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === currentPage) {
+                    buttonsHTML += `<button class="px-2 py-0.5 text-[10px] border dark:border-slate-600 rounded bg-indigo-600 text-white font-bold">${i}</button>`;
+                } else {
+                    buttonsHTML += `<button onclick="goToPage(${i})" class="px-2 py-0.5 text-[10px] border dark:border-slate-600 rounded bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200">${i}</button>`;
+                }
+            }
+
+            buttonsHTML += `<button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled class="opacity-40 cursor-not-allowed"' : ''} class="px-2 py-0.5 text-[10px] border dark:border-slate-600 rounded bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200">Next</button>`;
+
+            container.innerHTML = buttonsHTML;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function updateMetrics() {
+            const total = filteredData.length;
+            const active = filteredData.filter(d => d["CURRENT STATUS"] === "ACTIVE").length;
+            const notActive = filteredData.filter(d => d["CURRENT STATUS"] === "NOT ACTIVE").length;
+            const newHire = filteredData.filter(d => d["POSITION ACTIVE"] === "NEW HIRE").length;
+            const aeOjt = filteredData.filter(d => d["POSITION ACTIVE"] === "AE OJT").length;
+            const aePro = filteredData.filter(d => d["POSITION ACTIVE"] === "AE PRO").length;
+            const aeElite = filteredData.filter(d => d["POSITION ACTIVE"] === "AE ELITE").length;
+
+            document.getElementById('metricTotal').textContent = total;
+            document.getElementById('metricActive').textContent = active;
+            document.getElementById('metricNotActive').textContent = notActive;
+            document.getElementById('metricNewHire').textContent = newHire;
+            document.getElementById('metricAeOjt').textContent = aeOjt;
+            document.getElementById('metricAePro').textContent = aePro;
+            document.getElementById('metricAeElite').textContent = aeElite;
+        }
+
+        function initCharts() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#e2e8f0' : '#475569';
+
+            const ctxStatus = document.getElementById('chartStatus').getContext('2d');
+            chartStatusInstance = new Chart(ctxStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ACTIVE', 'NOT ACTIVE'],
+                    datasets: [{
+                        data: [0, 0],
+                        backgroundColor: ['#10b981', '#f43f5e'],
+                        borderWidth: 2,
+                        borderColor: isDark ? '#1e293b' : '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 9 }, boxWidth: 10, color: textColor } },
+                        datalabels: {
+                            color: '#fff',
+                            font: { weight: 'bold', size: 10 },
+                            formatter: (value) => value > 0 ? value : ''
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            const ctxPos = document.getElementById('chartPosition').getContext('2d');
+            chartPositionInstance = new Chart(ctxPos, {
+                type: 'bar',
+                data: {
+                    labels: ['NEW HIRE', 'AE OJT', 'AE PRO', 'AE ELITE'],
+                    datasets: [{
+                        label: 'Jumlah',
+                        data: [0, 0, 0, 0],
+                        backgroundColor: ['#f59e0b', '#38bdf8', '#3b82f6', '#a855f7'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            color: textColor,
+                            font: { weight: 'bold', size: 9 },
+                            formatter: (value) => value
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0, font: { size: 8 }, color: textColor } },
+                        x: { ticks: { font: { size: 8 }, color: textColor } }
+                    }
+                }
+            });
+
+            const ctxCity = document.getElementById('chartCity').getContext('2d');
+            chartCityInstance = new Chart(ctxCity, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Personel',
+                        data: [],
+                        backgroundColor: ['#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            color: textColor,
+                            font: { weight: 'bold', size: 9 },
+                            formatter: (value) => value
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0, font: { size: 8 }, color: textColor } },
+                        x: { ticks: { font: { size: 8 }, color: textColor } }
+                    }
+                }
+            });
+        }
+
+        function updateCharts() {
+            if (!chartStatusInstance) return;
+
+            const activeCount = filteredData.filter(d => d["CURRENT STATUS"] === "ACTIVE").length;
+            const notActiveCount = filteredData.filter(d => d["CURRENT STATUS"] === "NOT ACTIVE").length;
+            chartStatusInstance.data.datasets[0].data = [activeCount, notActiveCount];
+            chartStatusInstance.update();
+
+            const posLabels = ['NEW HIRE', 'AE OJT', 'AE PRO', 'AE ELITE'];
+            const posCounts = posLabels.map(label => filteredData.filter(d => d["POSITION ACTIVE"] === label).length);
+            chartPositionInstance.data.datasets[0].data = posCounts;
+            chartPositionInstance.update();
+
+            const cityMap = {};
+            filteredData.forEach(d => {
+                const c = d.CITY || 'UNKNOWN';
+                cityMap[c] = (cityMap[c] || 0) + 1;
+            });
+            chartCityInstance.data.labels = Object.keys(cityMap);
+            chartCityInstance.data.datasets[0].data = Object.values(cityMap);
+            chartCityInstance.update();
+        }
+
+        function openAddModal() {
+            if(currentUserRole !== 'admin') return;
+            document.getElementById('editSalesCodeOriginal').value = "";
+            document.getElementById('modalFormTitle').innerHTML = `<i class="fa-solid fa-user-plus text-indigo-600"></i> Tambah Personel`;
+            document.getElementById('salesForm').reset();
+            document.getElementById('salesModal').classList.remove('hidden');
+        }
+
+        function openEditModal(salesCode) {
+            if(currentUserRole !== 'admin') return;
+            const item = salesDatabase.find(s => s.SALES_CODE === salesCode);
+            if(!item) return;
+
+            document.getElementById('editSalesCodeOriginal').value = item.SALES_CODE;
+            document.getElementById('modalFormTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-indigo-600"></i> Edit Personel`;
+
+            document.getElementById('inputSalesCode').value = item.SALES_CODE || '';
+            document.getElementById('inputSalesName').value = item.SALES_NAME || '';
+            document.getElementById('inputSpvName').value = item.SPV_NAME || '';
+            document.getElementById('inputTsName').value = item.TS_NAME || '';
+            document.getElementById('inputHosName').value = item.HOS_NAME || '';
+            document.getElementById('inputMob').value = item.MOB || '';
+            document.getElementById('inputTenure').value = item.TENURE || '';
+            document.getElementById('inputCurrentStatus').value = item["CURRENT STATUS"] || 'ACTIVE';
+            document.getElementById('inputCity').value = item.CITY || '';
+            document.getElementById('inputRegion').value = item.REGION || 'JAWA BARAT';
+            document.getElementById('inputPositionActive').value = item["POSITION ACTIVE"] || 'NEW HIRE';
+            document.getElementById('inputFootprint').value = item.FOOTPRINT || '';
+
+            document.getElementById('salesModal').classList.remove('hidden');
+        }
+
+        function closeSalesModal() {
+            document.getElementById('salesModal').classList.add('hidden');
+        }
+
+        function openUploadModal() {
+            if (currentUserRole !== 'admin') return;
+            document.getElementById('excelFileInput').value = '';
+            document.getElementById('uploadProgress').classList.add('hidden');
+            document.getElementById('uploadBar').style.width = '0%';
+            document.getElementById('uploadModal').classList.remove('hidden');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.add('hidden');
+        }
+
+        async function processExcelFile(event) {
+            if (currentUserRole !== 'admin') return;
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const progressContainer = document.getElementById('uploadProgress');
+            const progressBar = document.getElementById('uploadBar');
+            const percentText = document.getElementById('uploadPercent');
+            const statusText = document.getElementById('uploadStatusText');
+
+            progressContainer.classList.remove('hidden');
+            statusText.textContent = "Membaca berkas Excel...";
+            progressBar.style.width = "20%";
+            percentText.textContent = "20%";
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    statusText.textContent = "Memproses data...";
+                    progressBar.style.width = "40%";
+                    percentText.textContent = "40%";
+
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+                    if (jsonData.length === 0) {
+                        alert("File Excel kosong!");
+                        closeUploadModal();
+                        return;
+                    }
+
+                    const newRecords = jsonData.map(row => {
+                        const getVal = (possibleKeys) => {
+                            for (let key of Object.keys(row)) {
+                                const cleanKey = key.trim().toUpperCase().replace(/[\s_]+/g, '');
+                                for (let p of possibleKeys) {
+                                    if (cleanKey === p.toUpperCase().replace(/[\s_]+/g, '')) {
+                                        return row[key];
+                                    }
+                                }
+                            }
+                            return "";
+                        };
+
+                        return {
+                            SALES_CODE: String(getVal(['SALES_CODE', 'SALESCODE', 'CODE']) || `SALES-${Math.floor(100+Math.random()*900)}`),
+                            SALES_NAME: String(getVal(['SALES_NAME', 'SALESNAME', 'NAMA']) || "Tanpa Nama"),
+                            SPV_NAME: String(getVal(['SPV_NAME', 'SPVNAME', 'SPV']) || "Unassigned"),
+                            TS_NAME: String(getVal(['TS_NAME', 'TSNAME', 'TS']) || "Unassigned"),
+                            HOS_NAME: String(getVal(['HOS_NAME', 'HOSNAME', 'HOS']) || ""),
+                            MOB: String(getVal(['MOB']) || ""),
+                            TENURE: String(getVal(['TENURE']) || ""),
+                            "CURRENT STATUS": (getVal(['CURRENT_STATUS', 'CURRENTSTATUS', 'STATUS']) || 'ACTIVE').toString().toUpperCase().includes('NOT') ? 'NOT ACTIVE' : 'ACTIVE',
+                            CITY: (getVal(['CITY', 'KOTA']) || "BANDUNG").toString().toUpperCase().trim(),
+                            REGION: (getVal(['REGION', 'WILAYAH']) || "JAWA BARAT").toString().toUpperCase().trim(),
+                            "POSITION ACTIVE": String(getVal(['POSITION_ACTIVE', 'POSITIONACTIVE', 'POSISI']) || 'NEW HIRE').toUpperCase(),
+                            FOOTPRINT: String(getVal(['FOOTPRINT', 'AREA']) || "")
+                        };
+                    });
+
+                    salesDatabase = [...newRecords, ...salesDatabase];
+                    saveToLocal();
+
+                    statusText.textContent = "Mengunggah ke Cloud...";
+                    progressBar.style.width = "70%";
+                    percentText.textContent = "70%";
+
+                    try {
+                        await fetch(APPS_SCRIPT_URL, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ data: newRecords })
+                        });
+                    } catch (err) {
+                        console.warn("API Upload Error", err);
+                    }
+
+                    progressBar.style.width = "100%";
+                    percentText.textContent = "100%";
+                    statusText.textContent = `Selesai!`;
+
+                    setTimeout(() => {
+                        populateFilterDropdowns();
+                        applyFilters();
+                        closeUploadModal();
+                        showNotification(`Upload Excel berhasil! (${newRecords.length} data)`);
+                        addLog(`Upload Excel sukses: ${file.name}`);
+                    }, 500);
+
+                } catch (err) {
+                    alert("Gagal mengunggah file! Periksa format Excel Anda.");
+                    closeUploadModal();
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function exportToExcel() {
+            if (currentUserRole !== 'admin') return;
+            const dataToExport = filteredData.map(item => ({
+                "SALES_CODE": item.SALES_CODE,
+                "SALES_NAME": item.SALES_NAME,
+                "SPV_NAME": item.SPV_NAME,
+                "TS_NAME": item.TS_NAME,
+                "HOS_NAME": item.HOS_NAME,
+                "MOB": item.MOB,
+                "TENURE": item.TENURE,
+                "CURRENT STATUS": item["CURRENT STATUS"],
+                "CITY": item.CITY,
+                "REGION": item.REGION,
+                "POSITION ACTIVE": item["POSITION ACTIVE"],
+                "FOOTPRINT": item.FOOTPRINT
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Sales_Database");
+            XLSX.writeFile(workbook, `Sales_Database_Bandung_${new Date().toISOString().slice(0,10)}.xlsx`);
+            showNotification("Database diekspor ke Excel!");
+            addLog("Export database ke Excel.");
+        }
+
+        function exportToPDF() {
+            if (currentUserRole !== 'admin') return;
+            const element = document.createElement('div');
+            element.className = 'p-4 bg-white text-slate-800 font-sans';
+            element.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px; border-bottom: 2px solid #6366f1; padding-bottom: 8px;">
+                    <h1 style="font-size: 16px; font-weight: bold; color: #1e1b4b; margin: 0;">Sales Database Management Bandung</h1>
+                    <p style="font-size: 10px; color: #64748b; margin: 2px 0 0 0;">Laporan Personel Sales — Jawa Barat</p>
+                </div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 9px; text-align: left;">
+                    <thead>
+                        <tr style="background-color: #f1f5f9;">
+                            <th style="border: 1px solid #cbd5e1; padding: 4px;">Sales Code</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px;">Sales Name</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px;">SPV</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px;">TS</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px;">Status</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px;">City</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 4px;">Position</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filteredData.map(item => `
+                            <tr>
+                                <td style="border: 1px solid #cbd5e1; padding: 4px;">${escapeHtml(item.SALES_CODE)}</td>
+                                <td style="border: 1px solid #cbd5e1; padding: 4px;"><strong>${escapeHtml(item.SALES_NAME)}</strong></td>
+                                <td style="border: 1px solid #cbd5e1; padding: 4px;">${escapeHtml(item.SPV_NAME)}</td>
+                                <td style="border: 1px solid #cbd5e1; padding: 4px;">${escapeHtml(item.TS_NAME)}</td>
+                                <td style="border: 1px solid #cbd5e1; padding: 4px;">${escapeHtml(item["CURRENT STATUS"])}</td>
+                                <td style="border: 1px solid #cbd5e1; padding: 4px;">${escapeHtml(item.CITY)}</td>
+                                <td style="border: 1px solid #cbd5e1; padding: 4px;">${escapeHtml(item["POSITION ACTIVE"])}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            const opt = {
+                margin: [8, 8, 8, 8],
+                filename: `Sales_Database_${new Date().toISOString().slice(0,10)}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+            showNotification("Database diekspor ke PDF!");
+            addLog("Export database ke PDF.");
+        }
+    </script>
+</body>
+</html>
