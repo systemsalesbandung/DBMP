@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id" class="light">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8">f
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sales Database Management Bandung</title>
     <!-- Tailwind CSS -->
@@ -473,7 +473,7 @@
                             <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
                             Sebaran Per Kota
                         </h3>
-                        <span class="text-[9px] bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-300 px-1.5 py-0.5 rounded border border-sky-100 dark:border-sky-800 font-semibold">Area Jawa Barat</span>
+                        <span class="text-[9px] bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-300 px-1.5 py-0.5 rounded border border-sky-100 dark:border-sky-800 font-semibold">Area Bandung</span>
                     </div>
                     <div class="relative h-36 w-full">
                         <canvas id="chartCity"></canvas>
@@ -712,7 +712,7 @@
 
                 <div>
                     <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-0.5">REGION</label>
-                    <input type="text" id="inputRegion" value="JAWA BARAT" class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
+                    <input type="text" id="inputRegion" value="Bandung" class="w-full p-1.5 border dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 dark:text-white focus:bg-white focus:ring-1 focus:ring-indigo-500">
                 </div>
 
                 <div>
@@ -1303,7 +1303,7 @@
                         <td class="text-slate-500 dark:text-slate-400 font-mono text-[10px]">${escapeHtml(item.TENURE || '-')}</td>
                         <td class="text-center">${statusBadge}</td>
                         <td class="font-medium text-slate-700 dark:text-slate-300">${escapeHtml(item.CITY)}</td>
-                        <td class="text-slate-500 dark:text-slate-400">${escapeHtml(item.REGION || 'JAWA BARAT')}</td>
+                        <td class="text-slate-500 dark:text-slate-400">${escapeHtml(item.REGION || 'Bandung')}</td>
                         <td class="text-center"><span class="badge-pos">${escapeHtml(item["POSITION ACTIVE"])}</span></td>
                         <td class="text-slate-500 dark:text-slate-400">${escapeHtml(item.FOOTPRINT || '-')}</td>
                         ${actionButtons}
@@ -1512,7 +1512,7 @@
             document.getElementById('inputTenure').value = item.TENURE || '';
             document.getElementById('inputCurrentStatus').value = item["CURRENT STATUS"] || 'ACTIVE';
             document.getElementById('inputCity').value = item.CITY || '';
-            document.getElementById('inputRegion').value = item.REGION || 'JAWA BARAT';
+            document.getElementById('inputRegion').value = item.REGION || 'Bandung';
             document.getElementById('inputPositionActive').value = item["POSITION ACTIVE"] || 'NEW HIRE';
             document.getElementById('inputFootprint').value = item.FOOTPRINT || '';
 
@@ -1591,7 +1591,7 @@
                             TENURE: String(getVal(['TENURE']) || ""),
                             "CURRENT STATUS": (getVal(['CURRENT_STATUS', 'CURRENTSTATUS', 'STATUS']) || 'ACTIVE').toString().toUpperCase().includes('NOT') ? 'NOT ACTIVE' : 'ACTIVE',
                             CITY: (getVal(['CITY', 'KOTA']) || "BANDUNG").toString().toUpperCase().trim(),
-                            REGION: (getVal(['REGION', 'WILAYAH']) || "JAWA BARAT").toString().toUpperCase().trim(),
+                            REGION: (getVal(['REGION', 'WILAYAH']) || "Bandung").toString().toUpperCase().trim(),
                             "POSITION ACTIVE": String(getVal(['POSITION_ACTIVE', 'POSITIONACTIVE', 'POSISI']) || 'NEW HIRE').toUpperCase(),
                             FOOTPRINT: String(getVal(['FOOTPRINT', 'AREA']) || "")
                         };
@@ -1667,7 +1667,7 @@
             element.innerHTML = `
                 <div style="text-align: center; margin-bottom: 15px; border-bottom: 2px solid #6366f1; padding-bottom: 8px;">
                     <h1 style="font-size: 16px; font-weight: bold; color: #1e1b4b; margin: 0;">Sales Database Management Bandung</h1>
-                    <p style="font-size: 10px; color: #64748b; margin: 2px 0 0 0;">Laporan Personel Sales — Jawa Barat</p>
+                    <p style="font-size: 10px; color: #64748b; margin: 2px 0 0 0;">Laporan Personel Sales — Bandung</p>
                 </div>
                 <table style="width: 100%; border-collapse: collapse; font-size: 9px; text-align: left;">
                     <thead>
